@@ -38,6 +38,9 @@ repository — all four workflows show zero runs since it was created. See
 
 `index.json` and `ATTACK_COVERAGE.md` are both generated — never edit either by hand.
 
+After changing any script under `skills/*/scripts/`, run `python tools/lint-scripts.py`
+(parse, HTTP timeouts, TLS checks, pickle). Nothing runs it for you either.
+
 ## Writing a description
 
 The description is the only signal another agent sees when deciding whether to load the skill. It needs four things:
