@@ -46,7 +46,7 @@ class MobSFScanner:
 
         with open(apk_path, "rb") as f:
             files = {"file": (apk_file.name, f, "application/octet-stream")}
-            response = self.session.post(endpoint, files=files)
+            response = self.session.post(endpoint, files=files, timeout=30)
 
         response.raise_for_status()
         result = response.json()
@@ -61,7 +61,7 @@ class MobSFScanner:
             "file_name": file_name,
             "hash": file_hash,
         }
-        response = self.session.post(endpoint, data=data)
+        response = self.session.post(endpoint, data=data, timeout=30)
         response.raise_for_status()
         print(f"[+] Static scan completed for: {file_name}")
         return response.json()
@@ -70,7 +70,7 @@ class MobSFScanner:
         """Retrieve JSON scan report."""
         endpoint = f"{self.base_url}/api/v1/report_json"
         data = {"hash": file_hash}
-        response = self.session.post(endpoint, data=data)
+        response = self.session.post(endpoint, data=data, timeout=30)
         response.raise_for_status()
         return response.json()
 
@@ -78,7 +78,7 @@ class MobSFScanner:
         """Retrieve security scorecard."""
         endpoint = f"{self.base_url}/api/v1/scorecard"
         data = {"hash": file_hash}
-        response = self.session.post(endpoint, data=data)
+        response = self.session.post(endpoint, data=data, timeout=30)
         response.raise_for_status()
         return response.json()
 
@@ -86,7 +86,7 @@ class MobSFScanner:
         """Download PDF report."""
         endpoint = f"{self.base_url}/api/v1/download_pdf"
         data = {"hash": file_hash}
-        response = self.session.post(endpoint, data=data)
+        response = self.session.post(endpoint, data=data, timeout=30)
         response.raise_for_status()
 
         with open(output_path, "wb") as f:

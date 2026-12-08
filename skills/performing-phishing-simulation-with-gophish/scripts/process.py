@@ -49,17 +49,17 @@ class GoPhishClient:
         self.session.verify = verify_ssl
 
     def _get(self, endpoint: str) -> dict:
-        resp = self.session.get(f"{self.api_url}{endpoint}")
+        resp = self.session.get(f"{self.api_url}{endpoint}", timeout=30)
         resp.raise_for_status()
         return resp.json()
 
     def _post(self, endpoint: str, data: dict) -> dict:
-        resp = self.session.post(f"{self.api_url}{endpoint}", json=data)
+        resp = self.session.post(f"{self.api_url}{endpoint}", json=data, timeout=30)
         resp.raise_for_status()
         return resp.json()
 
     def _delete(self, endpoint: str) -> bool:
-        resp = self.session.delete(f"{self.api_url}{endpoint}")
+        resp = self.session.delete(f"{self.api_url}{endpoint}", timeout=30)
         resp.raise_for_status()
         return resp.status_code == 200
 

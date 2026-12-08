@@ -46,7 +46,7 @@ class NessusScanner:
         """Authenticate to Nessus and obtain session token."""
         url = f"{self.host}/session"
         payload = {"username": self.username, "password": self.password}
-        response = requests.post(url, json=payload, verify=self.verify_ssl)
+        response = requests.post(url, json=payload, verify=self.verify_ssl, timeout=30)
         if response.status_code == 200:
             self.token = response.json()["token"]
             self.headers["X-Cookie"] = f"token={self.token}"
@@ -60,13 +60,13 @@ class NessusScanner:
         """Destroy the current session."""
         if self.token:
             url = f"{self.host}/session"
-            requests.delete(url, headers=self.headers, verify=self.verify_ssl)
+            requests.delete(url, headers=self.headers, verify=self.verify_ssl, timeout=30)
             print("[+] Session destroyed")
 
     def list_scan_templates(self) -> list:
         """Retrieve available scan templates."""
         url = f"{self.host}/editor/scan/templates"
-        response = requests.get(url, headers=self.headers, verify=self.verify_ssl)
+        response = requests.get(url, headers=self.headers, verify=self.verify_ssl, timeout=30)
         if response.status_code == 200:
             templates = response.json().get("templates", [])
             return [{"uuid": t["uuid"], "name": t["name"], "title": t["title"]} for t in templates]
@@ -104,7 +104,7 @@ class NessusScanner:
         if credentials:
             payload["credentials"] = credentials
 
-        response = requests.post(url, headers=self.headers, json=payload, verify=self.verify_ssl)
+        response = requests.post(url, headers=self.headers, json=payload, verify=self.verify_ssl, timeout=30)
         if response.status_code == 200:
             scan_id = response.json()["scan"]["id"]
             print(f"[+] Scan created: ID={scan_id}, Name='{name}'")
@@ -115,7 +115,7 @@ class NessusScanner:
     def launch_scan(self, scan_id: int) -> str:
         """Launch a scan and return the scan UUID."""
         url = f"{self.host}/scans/{scan_id}/launch"
-        response = requests.post(url, headers=self.headers, verify=self.verify_ssl)
+        response = requests.post(url, headers=self.headers, verify=self.verify_ssl, timeout=30)
         if response.status_code == 200:
             scan_uuid = response.json().get("scan_uuid", "")
             print(f"[+] Scan {scan_id} launched (UUID: {scan_uuid})")
@@ -126,7 +126,7 @@ class NessusScanner:
     def get_scan_status(self, scan_id: int) -> dict:
         """Get current scan status and summary."""
         url = f"{self.host}/scans/{scan_id}"
-        response = requests.get(url, headers=self.headers, verify=self.verify_ssl)
+        response = requests.get(url, headers=self.headers, verify=self.verify_ssl, timeout=30)
         if response.status_code == 200:
             data = response.json()
             info = data.get("info", {})
@@ -182,7 +182,7 @@ class NessusScanner:
                 }
             }
 
-        response = requests.post(url, headers=self.headers, json=payload, verify=self.verify_ssl)
+        response = requests.post(url, headers=self.headers, json=payload, verify=self.verify_ssl, timeout=30)
         if response.status_code != 200:
             raise RuntimeError(f"Export request failed: {response.status_code}")
 
@@ -192,14 +192,14 @@ class NessusScanner:
         # Poll export status
         status_url = f"{self.host}/scans/{scan_id}/export/{file_id}/status"
         for _ in range(60):
-            status_resp = requests.get(status_url, headers=self.headers, verify=self.verify_ssl)
+            status_resp = requests.get(status_url, headers=self.headers, verify=self.verify_ssl, timeout=30)
             if status_resp.status_code == 200 and status_resp.json().get("status") == "ready":
                 break
             time.sleep(5)
 
         # Download file
         download_url = f"{self.host}/scans/{scan_id}/export/{file_id}/download"
-        download_resp = requests.get(download_url, headers=self.headers, verify=self.verify_ssl)
+        download_resp = requests.get(download_url, headers=self.headers, verify=self.verify_ssl, timeout=30)
 
         ext = {"nessus": "nessus", "csv": "csv", "html": "html", "pdf": "pdf"}.get(export_format, "xml")
         output_path = os.path.join(output_dir, f"scan_{scan_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{ext}")

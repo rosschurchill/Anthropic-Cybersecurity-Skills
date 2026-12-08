@@ -13,6 +13,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+
 try:
     import requests
 except ImportError:
@@ -39,7 +41,7 @@ class CovenantC2Agent:
             resp = requests.post(
                 f"{self.base_url}/api/users/login",
                 json={"userName": username, "password": password},
-                verify=False, timeout=10,
+                verify=TLS_VERIFY, timeout=10,
             )
             if resp.status_code == 200:
                 data = resp.json()
@@ -56,7 +58,7 @@ class CovenantC2Agent:
                 method, f"{self.base_url}/api{path}",
                 headers={"Authorization": f"Bearer {self.token}",
                           "Content-Type": "application/json"},
-                json=data, verify=False, timeout=15,
+                json=data, verify=TLS_VERIFY, timeout=15,
             )
             return resp
         except requests.RequestException:
