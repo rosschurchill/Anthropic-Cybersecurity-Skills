@@ -89,8 +89,11 @@ def lint_source(src, name="<src>"):
     out = []
     lines = src.splitlines()
     names, attrs = session_targets(tree)
-    # assignments under an `if` are the user's choice (if not verify_ssl: ...), not a default
-    conditional = {c for i in ast.walk(tree) if isinstance(i, ast.If) for c in ast.walk(i)}
+    # under `if not verify_ssl:` / `if insecure:` TLS off is the caller's choice, not a default.
+    # Only an `if` that tests such a flag counts: `if __name__ == "__main__":` does not.
+    conditional = {c for i in ast.walk(tree) if isinstance(i, ast.If)
+                   and re.search(r"verify|insecure|ssl|tls", ast.unparse(i.test), re.I)
+                   for c in ast.walk(i)}
     for n in ast.walk(tree):
         if isinstance(n, ast.JoinedStr):
             for part in n.values:
@@ -151,6 +154,7 @@ SAMPLES = {
     "pickle":    "import pickle\nm = pickle.load(f)\n",
     "tls-ctx":   "import ssl\nctx = ssl.create_default_context()\nctx.check_hostname = False\nctx.verify_mode = ssl.CERT_NONE\n",
     "tls-unv":   "import ssl\nctx = ssl._create_unverified_context()\n",
+    "tls-main":  "import ssl\nif __name__ == '__main__':\n    ctx = ssl.create_default_context()\n    ctx.check_hostname = False\n",
     "tls-param": "class C:\n    def __init__(self, host, verify_ssl=False):\n        self.v = verify_ssl\n",
 }
 CLEAN = (
@@ -177,7 +181,7 @@ def self_test():
     ok = True
     expect = {"parse": "parse", "timeout": "timeout", "session": "timeout", "misplaced": "misplaced",
               "tls": "tls", "tls-attr": "tls", "pickle": "pickle",
-              "tls-ctx": "tls", "tls-unv": "tls", "tls-param": "tls"}
+              "tls-ctx": "tls", "tls-unv": "tls", "tls-param": "tls", "tls-main": "tls"}
     for key, src in SAMPLES.items():
         rules = {r for _, r, _ in lint_source(src)}
         hit = expect[key] in rules
