@@ -9,9 +9,9 @@ from datetime import datetime
 
 import requests
 import shodan
-import os
 
-TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+# lint: target-scanner - probes a target it does not trust, so TLS checks stay off
+# (verify=False): a refused certificate would be caught below and silently hide findings.
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -126,7 +126,7 @@ def check_web_technologies(domain):
     """Identify web technologies via HTTP response headers."""
     technologies = {}
     try:
-        resp = requests.get(f"https://{domain}", timeout=10, allow_redirects=True, verify=TLS_VERIFY)
+        resp = requests.get(f"https://{domain}", timeout=10, allow_redirects=True, verify=False)
         headers = resp.headers
         tech_headers = {
             "Server": headers.get("Server", ""),

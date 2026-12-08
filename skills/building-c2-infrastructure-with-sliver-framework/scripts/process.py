@@ -16,6 +16,9 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+# lint: target-scanner - inspects or probes a TLS endpoint it does not trust, so checks stay off
+# (no credentials are sent): verifying would stop it reading the certificate or the target.
+
 
 def check_port_open(host: str, port: int, timeout: float = 5.0) -> bool:
     """Check if a specific port is open on a host."""

@@ -7,12 +7,15 @@ import urllib.request
 import ssl
 from collections import Counter
 from datetime import datetime
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 
 class MISPClient:
     """Client for MISP REST API for campaign correlation."""
 
-    def __init__(self, url, api_key, verify_ssl=False):
+    def __init__(self, url, api_key, verify_ssl=TLS_VERIFY):
         self.base_url = url.rstrip("/")
         self.headers = {
             "Authorization": api_key,

@@ -6,6 +6,9 @@ import sys
 import urllib.request
 import ssl
 from datetime import datetime
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 
 class TIPEvaluator:
@@ -83,7 +86,7 @@ class TIPEvaluator:
         return {"ranking": comparison, "count": len(comparison)}
 
 
-def test_misp_api(misp_url, api_key, verify_ssl=False):
+def test_misp_api(misp_url, api_key, verify_ssl=TLS_VERIFY):
     """Test MISP API connectivity and basic operations."""
     ctx = ssl.create_default_context()
     if not verify_ssl:
@@ -115,7 +118,7 @@ def test_misp_api(misp_url, api_key, verify_ssl=False):
     return {"platform": "MISP", "url": misp_url, "tests": results}
 
 
-def test_opencti_api(opencti_url, api_token, verify_ssl=False):
+def test_opencti_api(opencti_url, api_token, verify_ssl=TLS_VERIFY):
     """Test OpenCTI GraphQL API connectivity."""
     ctx = ssl.create_default_context()
     if not verify_ssl:

@@ -7,6 +7,9 @@ import json
 import logging
 import sys
 from datetime import datetime
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 try:
     import requests
@@ -20,7 +23,7 @@ logger = logging.getLogger(__name__)
 class GoPhishClient:
     """Client for the GoPhish REST API."""
 
-    def __init__(self, base_url: str, api_key: str, verify_ssl: bool = False):
+    def __init__(self, base_url: str, api_key: str, verify_ssl: bool = TLS_VERIFY):
         self.base_url = base_url.rstrip("/")
         self.session = requests.Session()
         self.session.headers.update({"Authorization": f"Bearer {api_key}"})
