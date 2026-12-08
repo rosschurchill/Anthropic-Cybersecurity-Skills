@@ -8,6 +8,9 @@ import json
 import sys
 import argparse
 from datetime import datetime
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 try:
     import requests
@@ -26,7 +29,7 @@ class GoPhishCampaign:
 
     def _req(self, method, endpoint, data=None):
         resp = requests.request(method, f"{self.url}/api/{endpoint}",
-                                headers=self.headers, json=data, verify=False)
+                                headers=self.headers, json=data, verify=TLS_VERIFY, timeout=30)
         resp.raise_for_status()
         return resp.json()
 

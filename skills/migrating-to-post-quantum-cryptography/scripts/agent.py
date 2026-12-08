@@ -27,6 +27,9 @@ import ssl
 import subprocess
 import sys
 
+# lint: target-scanner - inspects or probes a TLS endpoint it does not trust, so checks stay off
+# (no credentials are sent): verifying would stop it reading the certificate or the target.
+
 try:
     from cryptography import x509
     from cryptography.hazmat.primitives.asymmetric import rsa, ec, dsa, ed25519, ed448

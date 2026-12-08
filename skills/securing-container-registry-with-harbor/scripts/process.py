@@ -13,6 +13,9 @@ import urllib.error
 import ssl
 import base64
 from dataclasses import dataclass, field
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 
 @dataclass
@@ -41,8 +44,9 @@ def harbor_api_call(base_url: str, endpoint: str, username: str, password: str) 
     req.add_header("Content-Type", "application/json")
 
     ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
+    if not TLS_VERIFY:  # this call sends Basic credentials: never skip checks by default
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
 
     try:
         with urllib.request.urlopen(req, context=ctx, timeout=10) as response:

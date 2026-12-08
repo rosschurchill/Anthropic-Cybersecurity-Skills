@@ -13,6 +13,9 @@ import argparse
 import json
 import sys
 from datetime import datetime, timezone
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 NGINX_TEMPLATE = """server {{
     listen 443 ssl;
@@ -76,7 +79,7 @@ def validate_redirector(args):
     report = {"checked": datetime.now(timezone.utc).isoformat(), "results": []}
 
     # 1. Non-matching request should be diverted (302/redirect to decoy)
-    r1 = requests.get(base + "/", allow_redirects=False, verify=False, timeout=15)
+    r1 = requests.get(base + "/", allow_redirects=False, verify=TLS_VERIFY, timeout=15)
     diverted = r1.status_code in (301, 302) and args.decoy.rstrip("/") in \
         r1.headers.get("Location", "")
     report["results"].append({"check": "non_c2_diverted", "status": r1.status_code,
@@ -85,7 +88,7 @@ def validate_redirector(args):
     # 2. Matching request (correct UA + C2 URI) should be proxied (not 302-decoy)
     c2_path = "/" + args.uri[0].strip().lstrip("/").split("|")[0]
     r2 = requests.get(base + c2_path, headers={"User-Agent": args.user_agent},
-                      allow_redirects=False, verify=False, timeout=15)
+                      allow_redirects=False, verify=TLS_VERIFY, timeout=15)
     proxied = not (r2.status_code in (301, 302) and
                    args.decoy.rstrip("/") in r2.headers.get("Location", ""))
     report["results"].append({"check": "c2_proxied", "path": c2_path,

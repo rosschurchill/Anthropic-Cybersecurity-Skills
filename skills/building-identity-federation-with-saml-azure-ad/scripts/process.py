@@ -46,7 +46,7 @@ class FederationAuditor:
         headers = {"Authorization": f"Bearer {self.token}"}
         resp = requests.get(
             f"https://graph.microsoft.com/v1.0{endpoint}",
-            headers=headers,
+            headers=headers, timeout=30,
         )
         resp.raise_for_status()
         return resp.json()

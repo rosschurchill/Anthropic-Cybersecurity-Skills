@@ -32,6 +32,9 @@ from cryptography.x509.oid import NameOID, ExtensionOID
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 
+# lint: target-scanner - inspects or probes a TLS endpoint it does not trust, so checks stay off
+# (no credentials are sent): verifying would stop it reading the certificate or the target.
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 

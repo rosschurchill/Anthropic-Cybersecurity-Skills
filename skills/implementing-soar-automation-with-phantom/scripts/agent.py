@@ -5,6 +5,9 @@ import json
 import sys
 import argparse
 from datetime import datetime
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 try:
     import requests
@@ -18,7 +21,7 @@ except ImportError:
 class SplunkSOARClient:
     """Client for Splunk SOAR (Phantom) REST API."""
 
-    def __init__(self, base_url, auth_token, verify_ssl=False):
+    def __init__(self, base_url, auth_token, verify_ssl=TLS_VERIFY):
         self.base_url = base_url.rstrip("/")
         self.session = requests.Session()
         self.session.headers.update({

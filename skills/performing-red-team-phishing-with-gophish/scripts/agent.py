@@ -10,6 +10,9 @@ from datetime import datetime
 
 from gophish import Gophish
 from gophish.models import Campaign, Template, Group, SMTP, Page, User
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -17,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 def connect_gophish(api_key, host):
     """Connect to GoPhish server via API."""
-    api = Gophish(api_key, host=host, verify=False)
+    api = Gophish(api_key, host=host, verify=TLS_VERIFY)
     logger.info("Connected to GoPhish at %s", host)
     return api
 

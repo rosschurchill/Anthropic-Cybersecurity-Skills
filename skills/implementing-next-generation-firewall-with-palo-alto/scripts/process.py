@@ -13,12 +13,15 @@ import urllib.parse
 import ssl
 from datetime import datetime
 from typing import Optional
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 
 class PaloAltoAuditor:
     """Audit Palo Alto NGFW security configuration against best practices."""
 
-    def __init__(self, host: str, api_key: str, verify_ssl: bool = False):
+    def __init__(self, host: str, api_key: str, verify_ssl: bool = TLS_VERIFY):
         self.host = host
         self.api_key = api_key
         self.base_url = f"https://{host}/api/"

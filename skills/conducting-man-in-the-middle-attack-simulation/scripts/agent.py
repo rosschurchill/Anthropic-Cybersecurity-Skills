@@ -10,6 +10,9 @@ from datetime import datetime
 
 from scapy.all import ARP, Ether, srp, send, sniff, IP, TCP
 
+# lint: target-scanner - probes a target it does not trust, so TLS checks stay off
+# (verify=False): a refused certificate would be caught below and silently hide findings.
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 

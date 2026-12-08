@@ -19,6 +19,9 @@ from typing import Optional
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
+# lint: target-scanner - inspects or probes a TLS endpoint it does not trust, so checks stay off
+# (no credentials are sent): verifying would stop it reading the certificate or the target.
+
 
 @dataclass
 class InfraComponent:

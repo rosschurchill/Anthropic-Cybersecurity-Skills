@@ -30,6 +30,8 @@ import os
 import sys
 from datetime import datetime, timezone
 
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+
 try:
     from pycti import OpenCTIApiClient
 except ImportError:
@@ -41,7 +43,7 @@ def client():
     token = os.environ.get("OPENCTI_TOKEN")
     if not url or not token:
         sys.exit("[!] Set OPENCTI_URL and OPENCTI_TOKEN environment variables.")
-    return OpenCTIApiClient(url, token, ssl_verify=False)
+    return OpenCTIApiClient(url, token, ssl_verify=TLS_VERIFY)
 
 
 def now_iso():

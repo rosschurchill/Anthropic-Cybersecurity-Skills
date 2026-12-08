@@ -7,12 +7,15 @@ import urllib.request
 import urllib.parse
 import ssl
 from datetime import datetime
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 
 class QRadarClient:
     """Client for QRadar REST API operations."""
 
-    def __init__(self, host, api_token, verify_ssl=False):
+    def __init__(self, host, api_token, verify_ssl=TLS_VERIFY):
         self.base_url = f"https://{host}/api"
         self.headers = {
             "SEC": api_token,

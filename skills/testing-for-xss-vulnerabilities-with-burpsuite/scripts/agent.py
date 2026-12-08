@@ -9,6 +9,9 @@ import urllib3
 from datetime import datetime
 from urllib.parse import urljoin, quote, urlparse
 
+# lint: target-scanner - probes a target it does not trust, so TLS checks stay off
+# (verify=False): a refused certificate would be caught below and silently hide findings.
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 XSS_WORDLIST = [

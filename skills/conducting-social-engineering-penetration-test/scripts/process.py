@@ -15,6 +15,9 @@ import argparse
 import datetime
 from pathlib import Path
 from typing import Optional
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 try:
     import requests
@@ -32,20 +35,20 @@ class GoPhishClient:
         self.headers = {"Authorization": f"Bearer {api_key}"}
         self.session = requests.Session()
         self.session.headers.update(self.headers)
-        self.session.verify = False
+        self.session.verify = TLS_VERIFY
 
     def get_campaigns(self) -> list[dict]:
-        resp = self.session.get(f"{self.base_url}/api/campaigns/")
+        resp = self.session.get(f"{self.base_url}/api/campaigns/", timeout=30)
         resp.raise_for_status()
         return resp.json()
 
     def get_campaign(self, campaign_id: int) -> dict:
-        resp = self.session.get(f"{self.base_url}/api/campaigns/{campaign_id}")
+        resp = self.session.get(f"{self.base_url}/api/campaigns/{campaign_id}", timeout=30)
         resp.raise_for_status()
         return resp.json()
 
     def get_campaign_results(self, campaign_id: int) -> dict:
-        resp = self.session.get(f"{self.base_url}/api/campaigns/{campaign_id}/results")
+        resp = self.session.get(f"{self.base_url}/api/campaigns/{campaign_id}/results", timeout=30)
         resp.raise_for_status()
         return resp.json()
 

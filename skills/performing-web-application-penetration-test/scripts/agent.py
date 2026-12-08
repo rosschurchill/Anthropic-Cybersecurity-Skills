@@ -7,6 +7,9 @@ import json
 import os
 from urllib.parse import urlparse
 
+# lint: target-scanner - probes a target it does not trust, so TLS checks stay off
+# (verify=False): a refused certificate would be caught below and silently hide findings.
+
 try:
     import requests
     from requests.exceptions import RequestException
