@@ -10,6 +10,9 @@ import argparse
 from datetime import datetime
 
 import requests
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -23,9 +26,9 @@ def havoc_api_request(teamserver, endpoint, token, method="GET", data=None):
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     try:
         if method == "GET":
-            resp = requests.get(url, headers=headers, timeout=15, verify=False)
+            resp = requests.get(url, headers=headers, timeout=15, verify=TLS_VERIFY)
         else:
-            resp = requests.post(url, headers=headers, json=data or {}, timeout=15, verify=False)
+            resp = requests.post(url, headers=headers, json=data or {}, timeout=15, verify=TLS_VERIFY)
         resp.raise_for_status()
         return resp.json()
     except requests.RequestException as e:

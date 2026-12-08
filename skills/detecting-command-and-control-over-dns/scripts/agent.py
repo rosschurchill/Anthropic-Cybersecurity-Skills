@@ -980,6 +980,9 @@ def main():
     parser.add_argument("--model-type", choices=["random_forest", "gradient_boosting"],
                         default="random_forest", help="ML model type for DGA")
     parser.add_argument("--dga-model", help="Path to saved DGA model (pickle)")
+    parser.add_argument("--trust-model", action="store_true",
+                        help="Confirm the --dga-model file is one you created: loading a pickle "
+                             "runs any code inside it")
 
     # Output
     parser.add_argument("--output", default="dns_c2_report.json",
@@ -1064,9 +1067,15 @@ def main():
         scaler = None
 
         if args.dga_model and os.path.exists(args.dga_model):
+            # pickle.load executes code embedded in the file. Only load a model the user vouches for
+            # (one written by --mode train-dga on this machine), never one that came with a download.
+            if not args.trust_model:
+                print(f"[ERROR] Refusing to load {args.dga_model}: pickle files can run code. "
+                      "Re-run with --trust-model if you created this model yourself.")
+                sys.exit(2)
             print(f"[*] Loading DGA model from {args.dga_model}...")
             with open(args.dga_model, "rb") as f:
-                saved = pickle.load(f)
+                saved = pickle.load(f)  # lint: trusted-pickle (guarded by --trust-model above)
             model = saved["model"]
             scaler = saved["scaler"]
         elif HAS_SKLEARN:

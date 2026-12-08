@@ -70,6 +70,14 @@ jobs:
       - name: Lint descriptions
         run: python3 tools/lint-descriptions.py --all --stats
 
+      # Scripts must run, and must not hang or trust any certificate. Parses every
+      # skills/**/*.py (never runs it): syntax incl. pre-3.12 f-strings, HTTP timeouts,
+      # verify=False, misplaced timeout kwargs, unguarded pickle.load.
+      - name: Lint skill scripts
+        run: |
+          python3 tools/lint-scripts.py --self-test
+          python3 tools/lint-scripts.py
+
       # Ratchet: the number of unreviewed near-duplicate description pairs may
       # never increase. Lower this cap as disambiguation lands.
       - name: Detect skill collisions

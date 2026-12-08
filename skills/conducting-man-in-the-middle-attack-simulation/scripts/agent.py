@@ -9,6 +9,9 @@ import time
 from datetime import datetime
 
 from scapy.all import ARP, Ether, srp, send, sniff, IP, TCP
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -79,7 +82,7 @@ def check_hsts_enforcement(target_url):
     """Check if a target enforces HSTS headers."""
     import requests
     try:
-        resp = requests.get(target_url, timeout=10, verify=False)
+        resp = requests.get(target_url, timeout=10, verify=TLS_VERIFY)
         hsts = resp.headers.get("Strict-Transport-Security", "")
         return {
             "url": target_url,

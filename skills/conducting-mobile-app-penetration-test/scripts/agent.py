@@ -9,6 +9,9 @@ import subprocess
 from datetime import datetime
 
 import requests
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -71,7 +74,7 @@ def check_android_manifest(manifest_path):
 def test_certificate_pinning(target_url):
     """Test if the app enforces certificate pinning via mitmproxy check."""
     try:
-        resp = requests.get(target_url, timeout=10, verify=False)
+        resp = requests.get(target_url, timeout=10, verify=TLS_VERIFY)
         return {
             "url": target_url,
             "status": resp.status_code,
@@ -112,13 +115,13 @@ def test_api_endpoints(base_url, endpoints, auth_token=None):
     for endpoint in endpoints:
         url = f"{base_url}{endpoint}"
         try:
-            resp = requests.get(url, headers=headers, timeout=10, verify=False)
+            resp = requests.get(url, headers=headers, timeout=10, verify=TLS_VERIFY)
             result = {
                 "endpoint": endpoint,
                 "status": resp.status_code,
                 "response_size": len(resp.content),
             }
-            no_auth_resp = requests.get(url, timeout=10, verify=False)
+            no_auth_resp = requests.get(url, timeout=10, verify=TLS_VERIFY)
             if no_auth_resp.status_code == 200 and resp.status_code == 200:
                 result["auth_bypass"] = True
                 result["severity"] = "Critical"

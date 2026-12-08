@@ -9,6 +9,9 @@ from datetime import datetime
 from urllib.parse import urljoin
 
 import requests
+import os
+
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -37,13 +40,13 @@ def load_wordlist(wordlist_path):
 def test_endpoint(base_url, path, session_cookie=None, timeout=10):
     """Test a single endpoint with and without authentication."""
     url = urljoin(base_url, path)
-    unauth_resp = requests.get(url, timeout=timeout, allow_redirects=False, verify=False)
+    unauth_resp = requests.get(url, timeout=timeout, allow_redirects=False, verify=TLS_VERIFY)
 
     auth_resp = None
     if session_cookie:
         auth_resp = requests.get(
             url, cookies={"session": session_cookie},
-            timeout=timeout, allow_redirects=False, verify=False,
+            timeout=timeout, allow_redirects=False, verify=TLS_VERIFY,
         )
 
     result = {
@@ -86,7 +89,7 @@ def test_http_method_bypass(base_url, path):
     results = {}
     for method in methods:
         try:
-            resp = requests.request(method, urljoin(base_url, path), timeout=10, verify=False)
+            resp = requests.request(method, urljoin(base_url, path), timeout=10, verify=TLS_VERIFY)
             results[method] = resp.status_code
         except requests.RequestException:
             results[method] = None
@@ -110,7 +113,7 @@ def test_path_traversal_bypass(base_url, path):
     results = []
     for variant in variants:
         try:
-            resp = requests.get(urljoin(base_url, variant), timeout=10, verify=False)
+            resp = requests.get(urljoin(base_url, variant), timeout=10, verify=TLS_VERIFY)
             results.append({"path": variant, "status": resp.status_code, "size": len(resp.content)})
         except requests.RequestException:
             continue
@@ -126,7 +129,7 @@ def check_sensitive_files(base_url):
     exposed = []
     for path in sensitive_paths:
         try:
-            resp = requests.get(urljoin(base_url, path), timeout=10, verify=False)
+            resp = requests.get(urljoin(base_url, path), timeout=10, verify=TLS_VERIFY)
             if resp.status_code == 200 and len(resp.content) > 0:
                 exposed.append({"path": path, "status": resp.status_code, "size": len(resp.content)})
                 logger.warning("EXPOSED: %s (size: %d bytes)", path, len(resp.content))
