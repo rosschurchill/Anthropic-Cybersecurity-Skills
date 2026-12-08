@@ -51,7 +51,7 @@ class EntraPIMAuditor:
         """Make authenticated GET request to Microsoft Graph."""
         headers = {"Authorization": f"Bearer {self.token}"}
         url = f"https://graph.microsoft.com/v1.0{endpoint}"
-        response = requests.get(url, headers=headers)
+        response = requests.get(url, headers=headers, timeout=30)
         response.raise_for_status()
         return response.json()
 

@@ -35,7 +35,7 @@ class SaviyntCampaignManager:
         """Authenticate and retrieve API token."""
         resp = requests.post(
             f"{self.base_url}/ECM/api/login",
-            json={"username": username, "password": password},
+            json={"username": username, "password": password}, timeout=30,
         )
         resp.raise_for_status()
         token = resp.json().get("access_token")
@@ -50,7 +50,7 @@ class SaviyntCampaignManager:
             "Content-Type": "application/json",
         }
         url = f"{self.base_url}{endpoint}"
-        resp = requests.request(method, url, headers=headers, json=json_data)
+        resp = requests.request(method, url, headers=headers, json=json_data, timeout=30)
         resp.raise_for_status()
         return resp.json()
 
