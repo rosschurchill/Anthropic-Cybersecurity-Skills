@@ -8,9 +8,9 @@ import urllib3
 from datetime import datetime
 from urllib.parse import urljoin
 import defusedxml.ElementTree as safe_ET
-import os
 
-TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+# lint: target-scanner - probes a target it does not trust, so TLS checks stay off
+# (verify=False): a refused certificate would be caught below and silently hide findings.
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -75,7 +75,7 @@ def detect_xml_endpoints(base_url, token=None):
     for ep in endpoints:
         url = urljoin(base_url, ep)
         try:
-            resp = requests.post(url, headers=headers, data=xml_test, timeout=10, verify=TLS_VERIFY)
+            resp = requests.post(url, headers=headers, data=xml_test, timeout=10, verify=False)
             if resp.status_code not in (404, 405, 415):
                 xml_endpoints.append({"endpoint": ep, "status": resp.status_code})
                 print(f"  [+] {ep}: Accepts XML (status {resp.status_code})")
@@ -95,10 +95,10 @@ def test_content_type_switch(base_url, endpoint, token=None):
     url = urljoin(base_url, endpoint)
     try:
         json_resp = requests.post(url, headers=json_headers,
-                                   json={"search": "test"}, timeout=10, verify=TLS_VERIFY)
+                                   json={"search": "test"}, timeout=10, verify=False)
         xml_resp = requests.post(url, headers=xml_headers,
                                   data='<?xml version="1.0"?><root><search>test</search></root>',
-                                  timeout=10, verify=TLS_VERIFY)
+                                  timeout=10, verify=False)
         if xml_resp.status_code not in (415, 400, 404):
             print(f"  [!] Endpoint accepts both JSON ({json_resp.status_code}) and XML ({xml_resp.status_code})")
             return True
@@ -130,7 +130,7 @@ def test_xxe_payloads(base_url, endpoint, token=None, callback=None):
             else:
                 continue
         try:
-            resp = requests.post(url, headers=headers, data=payload, timeout=15, verify=TLS_VERIFY)
+            resp = requests.post(url, headers=headers, data=payload, timeout=15, verify=False)
             indicators = file_indicators.get(name, [])
             matched = [ind for ind in indicators if ind in resp.text]
             if matched:
@@ -172,7 +172,7 @@ def test_svg_upload(base_url, upload_endpoint, token):
     url = urljoin(base_url, upload_endpoint)
     try:
         files = {"file": ("xxe.svg", svg_xxe, "image/svg+xml")}
-        resp = requests.post(url, headers=headers, files=files, timeout=15, verify=TLS_VERIFY)
+        resp = requests.post(url, headers=headers, files=files, timeout=15, verify=False)
         if resp.status_code in (200, 201):
             print(f"  [+] SVG uploaded (status {resp.status_code})")
             return [{"type": "SVG_XXE_UPLOAD", "endpoint": upload_endpoint,

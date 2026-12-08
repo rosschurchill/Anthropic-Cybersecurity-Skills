@@ -3,17 +3,23 @@
 anything on the wire.
 
 WHY THIS EXISTS
-    AGENTS.md says "Scripts must run." Nothing checked it. A sweep of all 1,077 scripts on
-    2026-12-08 found:
+    AGENTS.md says "Scripts must run." Nothing checked it. A sweep of all 1,067 skill scripts
+    on 2026-12-08 found 177 problems:
       - 1 script that does not parse on Python < 3.12 (a backslash inside an f-string
         expression), so the skill's tool could not start on most installed Pythons;
-      - 31 HTTP calls with no timeout, which hang forever on a host that accepts the
+      - 28 HTTP calls with no timeout, which hang forever on a host that accepts the
         connection and never answers;
       - 2 calls with timeout= passed to dict.get() instead of the HTTP call: a TypeError
         the moment the line runs - an earlier "add timeouts" pass put it on the wrong call;
-      - 109 calls hard-coding verify=False, so every HTTPS request accepted any certificate,
-        when 27 other scripts already used an opt-out (SKIP_TLS_VERIFY=true);
+      - 145 places that switch TLS checks off. Some are right: a scanner probing a target
+        or a tool inspecting a certificate must not verify. Others sent API keys and
+        passwords (QRadar, MISP, Palo Alto, Splunk SOAR, GoPhish, Nessus, Harbor) to a
+        server nobody had verified, because a verify_ssl=False default always applied;
       - 1 pickle.load of a user-supplied file, which runs any code inside it.
+
+    Do not "fix" a scanner by forcing TLS on. Measured on testing-for-broken-access-control
+    against a self-signed target: with verification on it reported 0 findings and exit 0,
+    because each refused certificate was caught as an ordinary request error. Mark it instead.
 
 HOW IT WORKS
     Every skills/**/*.py is parsed with the ast module - never imported, never run - and
@@ -27,8 +33,12 @@ HOW IT WORKS
                   (a **kwargs splat is trusted to carry one)
       misplaced   timeout= / verify= is not passed to .get() on a .json() result, a dict
                   literal or a subscript
-      tls         no verify=False (any *verify keyword) and no `x.verify = False`;
-                  use verify=TLS_VERIFY, which honours SKIP_TLS_VERIFY=true
+      tls         no verify=False (any *verify keyword), `x.verify = False`, verify_ssl=False
+                  parameter default, ssl._create_unverified_context(), or check_hostname /
+                  CERT_NONE switched off outside an `if` (under `if not verify_ssl:` it is the
+                  caller's choice). Use TLS_VERIFY, which honours SKIP_TLS_VERIFY=true. A file
+                  carrying `# lint: target-scanner` (it probes a target or inspects a
+                  certificate, so TLS checks off is its job) is exempt from this rule only
       pickle      no pickle.load / pickle.loads unless the line is marked
                   `# lint: trusted-pickle` next to a guard that makes the user vouch for it
 
@@ -37,12 +47,15 @@ USAGE
     python3 tools/lint-scripts.py --self-test  # prove each rule fires on a bad sample
 """
 import ast
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VERBS = {"get", "post", "put", "delete", "patch", "head", "options", "request"}
 PICKLE_MARK = "# lint: trusted-pickle"
+TARGET_MARK = "# lint: target-scanner"
+VERIFY_PARAM = re.compile(r"(^|_)(verify|ssl_verify|verify_ssl|verify_tls|tls_verify)($|_)", re.I)
 
 
 def session_targets(tree):
@@ -76,6 +89,8 @@ def lint_source(src, name="<src>"):
     out = []
     lines = src.splitlines()
     names, attrs = session_targets(tree)
+    # assignments under an `if` are the user's choice (if not verify_ssl: ...), not a default
+    conditional = {c for i in ast.walk(tree) if isinstance(i, ast.If) for c in ast.walk(i)}
     for n in ast.walk(tree):
         if isinstance(n, ast.JoinedStr):
             for part in n.values:
@@ -104,6 +119,25 @@ def lint_source(src, name="<src>"):
         if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and n.value.value is False \
                 and any(isinstance(t, ast.Attribute) and t.attr == "verify" for t in n.targets):
             out.append((n.lineno, "tls", ".verify = False; use TLS_VERIFY"))
+        if isinstance(n, ast.Assign) and n not in conditional:
+            tgt = [ast.unparse(t) for t in n.targets]
+            val = ast.unparse(n.value)
+            if (any(t.endswith("check_hostname") for t in tgt) and val == "False") or \
+                    (any(t.endswith("verify_mode") for t in tgt) and "CERT_NONE" in val):
+                out.append((n.lineno, "tls", "SSL context verification switched off unconditionally; "
+                                             "put it under `if not TLS_VERIFY:`"))
+        if isinstance(n, ast.Call) and ast.unparse(n.func).endswith("_create_unverified_context"):
+            out.append((n.lineno, "tls", "ssl._create_unverified_context(); use a default context"))
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            a = n.args
+            pairs = list(zip(a.args[len(a.args) - len(a.defaults):], a.defaults)) + \
+                [(k, d) for k, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]
+            for arg, d in pairs:
+                if VERIFY_PARAM.search(arg.arg) and isinstance(d, ast.Constant) and d.value is False:
+                    out.append((d.lineno, "tls", f"parameter {arg.arg}=False: callers that omit it get no "
+                                                 "TLS checks; default to TLS_VERIFY"))
+    if TARGET_MARK in src:  # a target scanner or certificate inspector: TLS off is its job
+        out = [o for o in out if o[1] != "tls"]
     return sorted(set(out))
 
 
@@ -115,6 +149,9 @@ SAMPLES = {
     "tls":       "import requests\nrequests.get(u, timeout=5, verify=False)\n",
     "tls-attr":  "import requests\ns = requests.Session()\ns.verify = False\n",
     "pickle":    "import pickle\nm = pickle.load(f)\n",
+    "tls-ctx":   "import ssl\nctx = ssl.create_default_context()\nctx.check_hostname = False\nctx.verify_mode = ssl.CERT_NONE\n",
+    "tls-unv":   "import ssl\nctx = ssl._create_unverified_context()\n",
+    "tls-param": "class C:\n    def __init__(self, host, verify_ssl=False):\n        self.v = verify_ssl\n",
 }
 CLEAN = (
     "import os, pickle, requests\n"
@@ -125,13 +162,22 @@ CLEAN = (
     "cfg = {}.get('a', None)\n"
     'doc = "requests.get(url, verify=False)"\n'
     f"m = pickle.load(f)  {PICKLE_MARK}\n"
+    "def connect(host, verify_ssl=TLS_VERIFY):\n"
+    "    ctx = ssl.create_default_context()\n"
+    "    if not verify_ssl:\n"
+    "        ctx.check_hostname = False\n"
+    "        ctx.verify_mode = ssl.CERT_NONE\n"
 )
+# A marked target scanner may switch TLS off; nothing else is exempted by the mark.
+SCANNER = (f"{TARGET_MARK} - probes a target\nimport requests\n"
+           "requests.get(u, timeout=5, verify=False)\nrequests.get(u)\n")
 
 
 def self_test():
     ok = True
     expect = {"parse": "parse", "timeout": "timeout", "session": "timeout", "misplaced": "misplaced",
-              "tls": "tls", "tls-attr": "tls", "pickle": "pickle"}
+              "tls": "tls", "tls-attr": "tls", "pickle": "pickle",
+              "tls-ctx": "tls", "tls-unv": "tls", "tls-param": "tls"}
     for key, src in SAMPLES.items():
         rules = {r for _, r, _ in lint_source(src)}
         hit = expect[key] in rules
@@ -140,6 +186,10 @@ def self_test():
     clean = lint_source(CLEAN)
     ok &= not clean
     print(f"{'PASS' if not clean else 'FAIL'} clean sample has no findings: {clean or 'none'}")
+    rules = [r for _, r, _ in lint_source(SCANNER)]
+    hit = rules == ["timeout"]
+    ok &= hit
+    print(f"{'PASS' if hit else 'FAIL'} marked scanner: TLS exempt, timeout still enforced: {rules}")
     return 0 if ok else 1
 
 
