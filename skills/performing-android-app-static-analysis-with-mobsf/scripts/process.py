@@ -61,7 +61,8 @@ class MobSFScanner:
             "file_name": file_name,
             "hash": file_hash,
         }
-        response = self.session.post(endpoint, data=data, timeout=30)
+        # MobSF analyses synchronously and replies only when the scan is done: allow 15 minutes.
+        response = self.session.post(endpoint, data=data, timeout=(10, 900))
         response.raise_for_status()
         print(f"[+] Static scan completed for: {file_name}")
         return response.json()
@@ -86,7 +87,8 @@ class MobSFScanner:
         """Download PDF report."""
         endpoint = f"{self.base_url}/api/v1/download_pdf"
         data = {"hash": file_hash}
-        response = self.session.post(endpoint, data=data, timeout=30)
+        # The PDF is rendered before the reply starts: allow 5 minutes.
+        response = self.session.post(endpoint, data=data, timeout=(10, 300))
         response.raise_for_status()
 
         with open(output_path, "wb") as f:

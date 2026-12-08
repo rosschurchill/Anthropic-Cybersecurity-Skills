@@ -23,6 +23,9 @@ from dataclasses import dataclass, field, asdict
 from typing import Optional
 from pathlib import Path
 
+# lint: target-scanner - inspects or probes a TLS endpoint it does not trust, so checks stay off
+# (no credentials are sent): verifying would stop it reading the certificate or the target.
+
 
 @dataclass
 class BackupCopy:

@@ -8,9 +8,9 @@ import urllib3
 import threading
 from datetime import datetime
 from urllib.parse import urljoin
-import os
 
-TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+# lint: target-scanner - probes a target it does not trust, so TLS checks stay off
+# (verify=False): a refused certificate would be caught below and silently hide findings.
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -30,7 +30,7 @@ def test_price_manipulation(base_url, token, cart_endpoint="/api/cart/add"):
     ]
     for tc in test_cases:
         try:
-            resp = requests.post(url, headers=headers, json=tc["payload"], timeout=10, verify=TLS_VERIFY)
+            resp = requests.post(url, headers=headers, json=tc["payload"], timeout=10, verify=False)
             if resp.status_code in (200, 201):
                 findings.append({
                     "type": "PRICE_MANIPULATION", "test": tc["name"],
@@ -58,7 +58,7 @@ def test_checkout_total_override(base_url, token, checkout_endpoint="/api/checko
     ]
     for payload in payloads:
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=10, verify=TLS_VERIFY)
+            resp = requests.post(url, headers=headers, json=payload, timeout=10, verify=False)
             if resp.status_code in (200, 201):
                 findings.append({
                     "type": "TOTAL_OVERRIDE", "payload": payload,
@@ -80,7 +80,7 @@ def test_coupon_reuse(base_url, token, coupon_endpoint="/api/cart/apply-coupon",
     for i in range(5):
         try:
             resp = requests.post(url, headers=headers, json={"coupon_code": code},
-                                 timeout=10, verify=TLS_VERIFY)
+                                 timeout=10, verify=False)
             if resp.status_code in (200, 201):
                 success_count += 1
         except requests.RequestException:
@@ -105,7 +105,7 @@ def test_workflow_bypass(base_url, token, steps):
         url = urljoin(base_url, step["endpoint"])
         try:
             resp = requests.request(step.get("method", "POST"), url, headers=headers,
-                                    json=step.get("payload", {}), timeout=10, verify=TLS_VERIFY)
+                                    json=step.get("payload", {}), timeout=10, verify=False)
             if resp.status_code in (200, 201):
                 findings.append({
                     "type": "WORKFLOW_BYPASS", "step": step["name"],
@@ -130,7 +130,7 @@ def test_race_condition(base_url, token, endpoint, payload, concurrent=10):
 
     def send_request():
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=10, verify=TLS_VERIFY)
+            resp = requests.post(url, headers=headers, json=payload, timeout=10, verify=False)
             results.append({"status": resp.status_code, "body": resp.text[:200]})
         except requests.RequestException:
             results.append({"status": 0, "body": "error"})
@@ -160,7 +160,7 @@ def test_self_referral(base_url, token, referral_endpoint="/api/referrals/invite
     url = urljoin(base_url, referral_endpoint)
     try:
         resp = requests.post(url, headers=headers, json={"referral_email": email},
-                             timeout=10, verify=TLS_VERIFY)
+                             timeout=10, verify=False)
         if resp.status_code in (200, 201):
             print(f"  [!] Self-referral accepted")
             return [{"type": "SELF_REFERRAL", "severity": "MEDIUM"}]

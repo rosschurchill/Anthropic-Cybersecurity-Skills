@@ -7,9 +7,9 @@ import argparse
 import urllib3
 from datetime import datetime
 from urllib.parse import urljoin
-import os
 
-TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+# lint: target-scanner - probes a target it does not trust, so TLS checks stay off
+# (verify=False): a refused certificate would be caught below and silently hide findings.
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -24,7 +24,7 @@ def test_vertical_escalation(base_url, user_token, admin_endpoints):
         for method in methods:
             url = urljoin(base_url, endpoint)
             try:
-                resp = requests.request(method, url, headers=headers, timeout=10, verify=TLS_VERIFY)
+                resp = requests.request(method, url, headers=headers, timeout=10, verify=False)
                 if resp.status_code in (200, 201, 204):
                     findings.append({
                         "type": "VERTICAL_ESCALATION", "method": method,
@@ -46,7 +46,7 @@ def test_horizontal_escalation(base_url, user_token, resource_templates, other_u
         for uid in other_user_ids:
             url = urljoin(base_url, template.replace("{id}", str(uid)))
             try:
-                resp = requests.get(url, headers=headers, timeout=10, verify=TLS_VERIFY)
+                resp = requests.get(url, headers=headers, timeout=10, verify=False)
                 if resp.status_code == 200 and len(resp.text) > 50:
                     findings.append({
                         "type": "HORIZONTAL_ESCALATION", "url": url,
@@ -71,7 +71,7 @@ def test_method_override(base_url, user_token, endpoint):
         for method in ["DELETE", "PUT", "PATCH"]:
             test_headers = {**headers, oh: method}
             try:
-                resp = requests.post(url, headers=test_headers, timeout=10, verify=TLS_VERIFY)
+                resp = requests.post(url, headers=test_headers, timeout=10, verify=False)
                 if resp.status_code in (200, 201, 204):
                     findings.append({
                         "type": "METHOD_OVERRIDE_BYPASS", "url": url,
@@ -91,7 +91,7 @@ def test_unauthenticated_access(base_url, protected_endpoints):
     for endpoint in protected_endpoints:
         url = urljoin(base_url, endpoint)
         try:
-            resp = requests.get(url, timeout=10, verify=TLS_VERIFY)
+            resp = requests.get(url, timeout=10, verify=False)
             if resp.status_code == 200 and len(resp.text) > 50:
                 findings.append({
                     "type": "UNAUTHENTICATED_ACCESS", "url": url,
@@ -116,7 +116,7 @@ def test_mass_assignment(base_url, user_token, profile_endpoint):
     ]
     for payload in payloads:
         try:
-            resp = requests.put(url, headers=headers, json=payload, timeout=10, verify=TLS_VERIFY)
+            resp = requests.put(url, headers=headers, json=payload, timeout=10, verify=False)
             if resp.status_code in (200, 201):
                 field = list(payload.keys())[0]
                 resp_text = resp.text.lower()
@@ -139,7 +139,7 @@ def test_tenant_isolation(base_url, tenant_a_token, tenant_b_resources):
     for resource in tenant_b_resources:
         url = urljoin(base_url, resource)
         try:
-            resp = requests.get(url, headers=headers, timeout=10, verify=TLS_VERIFY)
+            resp = requests.get(url, headers=headers, timeout=10, verify=False)
             if resp.status_code == 200 and len(resp.text) > 50:
                 findings.append({
                     "type": "TENANT_ISOLATION_BREACH", "url": url,

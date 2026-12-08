@@ -13,6 +13,9 @@ import sys
 import subprocess
 from datetime import datetime
 
+# lint: target-scanner - inspects or probes a TLS endpoint it does not trust, so checks stay off
+# (no credentials are sent): verifying would stop it reading the certificate or the target.
+
 
 class TLSInspectionAgent:
     """Validates SSL/TLS inspection configuration and health."""

@@ -23,6 +23,8 @@ from dataclasses import dataclass, field
 from typing import Optional
 from collections import defaultdict
 
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+
 try:
     import requests
     HAS_REQUESTS = True
@@ -37,7 +39,7 @@ GOPHISH_API_KEY = os.environ.get("GOPHISH_API_KEY", "")
 class GoPhishClient:
     """Client for interacting with the GoPhish REST API."""
 
-    def __init__(self, api_url: str, api_key: str, verify_ssl: bool = False):
+    def __init__(self, api_url: str, api_key: str, verify_ssl: bool = TLS_VERIFY):
         self.api_url = api_url.rstrip("/")
         self.api_key = api_key
         self.verify_ssl = verify_ssl

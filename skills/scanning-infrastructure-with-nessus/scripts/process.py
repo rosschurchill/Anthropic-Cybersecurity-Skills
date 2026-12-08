@@ -27,6 +27,8 @@ import requests
 import defusedxml.ElementTree as ET
 import pandas as pd
 
+TLS_VERIFY = os.environ.get("SKIP_TLS_VERIFY", "").lower() != "true"  # set SKIP_TLS_VERIFY=true for self-signed targets
+
 # Suppress SSL warnings for self-signed Nessus certs
 requests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)
 
@@ -34,7 +36,7 @@ requests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.
 class NessusScanner:
     """Manages Nessus vulnerability scanning via REST API."""
 
-    def __init__(self, host: str, username: str, password: str, verify_ssl: bool = False):
+    def __init__(self, host: str, username: str, password: str, verify_ssl: bool = TLS_VERIFY):
         self.host = host.rstrip("/")
         self.username = username
         self.password = password
