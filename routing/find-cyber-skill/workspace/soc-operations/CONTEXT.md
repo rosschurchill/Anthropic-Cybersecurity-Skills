@@ -1,0 +1,61 @@
+# soc-operations
+
+Match the current action and named technology. Return to the finder for vetting or fallback.
+
+- Author a Sigma detection rule → `building-detection-rules-with-sigma`
+- Triage an Elastic SIEM alert → `performing-alert-triage-with-elastic-siem`
+- Reduce SIEM false positives → `performing-false-positive-reduction-in-siem`
+- Define escalation responsibilities → `building-soc-escalation-matrix`
+- Alert fatigue reduction → `implementing-alert-fatigue-reduction`
+- Canary tokens for network intrusion → `implementing-canary-tokens-for-network-intrusion`
+- Endpoint detection with wazuh → `implementing-endpoint-detection-with-wazuh`
+- Honeytokens for breach detection → `implementing-honeytokens-for-breach-detection`
+- Log forwarding with fluentd → `implementing-log-forwarding-with-fluentd`
+- Log integrity with blockchain → `implementing-log-integrity-with-blockchain`
+- Mitre attack coverage mapping → `implementing-mitre-attack-coverage-mapping`
+- Mtls for zero trust services → `implementing-mtls-for-zero-trust-services`
+- Security monitoring with datadog → `implementing-security-monitoring-with-datadog`
+- Siem correlation rules for apt → `implementing-siem-correlation-rules-for-apt`
+- Siem use case tuning → `implementing-siem-use-case-tuning`
+- Siem use cases for detection → `implementing-siem-use-cases-for-detection`
+- Soar automation with phantom → `implementing-soar-automation-with-phantom`
+- Soar playbook for phishing → `implementing-soar-playbook-for-phishing`
+- Soar playbook with palo alto xsoar → `implementing-soar-playbook-with-palo-alto-xsoar`
+- Syslog centralization with rsyslog → `implementing-syslog-centralization-with-rsyslog`
+- Threat modeling with mitre attack → `implementing-threat-modeling-with-mitre-attack`
+- Ticketing system for incidents → `implementing-ticketing-system-for-incidents`
+- Analyzing api gateway access logs → `analyzing-api-gateway-access-logs`
+- Analyzing azure activity logs for threats → `analyzing-azure-activity-logs-for-threats`
+- Analyzing dns logs for exfiltration → `analyzing-dns-logs-for-exfiltration`
+- Analyzing memory forensics with lime and volatility → `analyzing-memory-forensics-with-lime-and-volatility`
+- Analyzing tls certificate transparency logs → `analyzing-tls-certificate-transparency-logs`
+- Analyzing web server logs for intrusion → `analyzing-web-server-logs-for-intrusion`
+- Analyzing windows event logs in splunk → `analyzing-windows-event-logs-in-splunk`
+- Building detection rule with splunk spl → `building-detection-rule-with-splunk-spl`
+- Building incident response dashboard → `building-incident-response-dashboard`
+- Building soc metrics and kpi tracking → `building-soc-metrics-and-kpi-tracking`
+- Building soc playbook for ransomware → `building-soc-playbook-for-ransomware`
+- Building threat intelligence enrichment in splunk → `building-threat-intelligence-enrichment-in-splunk`
+- Building threat intelligence feed integration → `building-threat-intelligence-feed-integration`
+- Correlating security events in qradar → `correlating-security-events-in-qradar`
+- Detecting beaconing patterns with zeek → `detecting-beaconing-patterns-with-zeek`
+- Detecting email bombing attacks → `detecting-email-bombing-attacks`
+- Detecting endpoint denial of service → `detecting-endpoint-denial-of-service`
+- Detecting entra offensive tools in graph logs → `detecting-entra-offensive-tools-in-graph-logs`
+- Detecting host firewall tampering → `detecting-host-firewall-tampering`
+- Detecting insider data exfiltration via dlp → `detecting-insider-data-exfiltration-via-dlp`
+- Detecting malicious system shutdown → `detecting-malicious-system-shutdown`
+- Detecting mfa interception and bypass → `detecting-mfa-interception-and-bypass`
+- Detecting network denial of service → `detecting-network-denial-of-service`
+- Detecting sql injection via waf logs → `detecting-sql-injection-via-waf-logs`
+- Detecting supply chain attacks in ci cd → `detecting-supply-chain-attacks-in-ci-cd`
+- Investigating insider threat indicators → `investigating-insider-threat-indicators`
+- Investigating phishing email incident → `investigating-phishing-email-incident`
+- Performing deception technology deployment → `performing-deception-technology-deployment`
+- Performing dns tunneling detection → `performing-dns-tunneling-detection`
+- Performing ioc enrichment automation → `performing-ioc-enrichment-automation`
+- Performing lateral movement detection → `performing-lateral-movement-detection`
+- Performing log source onboarding in siem → `performing-log-source-onboarding-in-siem`
+- Performing soc tabletop exercise → `performing-soc-tabletop-exercise`
+- Performing user behavior analytics → `performing-user-behavior-analytics`
+- Triaging security alerts in splunk → `triaging-security-alerts-in-splunk`

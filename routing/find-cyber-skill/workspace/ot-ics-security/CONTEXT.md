@@ -1,0 +1,42 @@
+# ot-ics-security
+
+Choose only a matching defensive task. Confirm the technology before loading.
+
+- Conduit security for ot remote access → `implementing-conduit-security-for-ot-remote-access`
+- Dragos platform for ot monitoring → `implementing-dragos-platform-for-ot-monitoring`
+- Ics firewall with tofino → `implementing-ics-firewall-with-tofino`
+- Iec 62443 security zones → `implementing-iec-62443-security-zones`
+- Nerc cip compliance controls → `implementing-nerc-cip-compliance-controls`
+- Network segmentation for ot → `implementing-network-segmentation-for-ot`
+- Ot incident response playbook → `implementing-ot-incident-response-playbook`
+- Ot network traffic analysis with nozomi → `implementing-ot-network-traffic-analysis-with-nozomi`
+- Patch management for ot systems → `implementing-patch-management-for-ot-systems`
+- Purdue model network segmentation → `implementing-purdue-model-network-segmentation`
+- Historian server in ot environment → `securing-historian-server-in-ot-environment`
+- Remote access to ot environment → `securing-remote-access-to-ot-environment`
+- Detecting alarm setting tampering → `detecting-alarm-setting-tampering`
+- Detecting alarm suppression → `detecting-alarm-suppression`
+- Detecting anomalies in industrial control systems → `detecting-anomalies-in-industrial-control-systems`
+- Detecting attacks on historian servers → `detecting-attacks-on-historian-servers`
+- Detecting attacks on scada systems → `detecting-attacks-on-scada-systems`
+- Detecting blocked ot messages → `detecting-blocked-ot-messages`
+- Detecting brute force io on plc → `detecting-brute-force-io-on-plc`
+- Detecting controller tasking modification → `detecting-controller-tasking-modification`
+- Detecting dnp3 protocol anomalies → `detecting-dnp3-protocol-anomalies`
+- Detecting firmware update mode activation → `detecting-firmware-update-mode-activation`
+- Detecting ics communication blocking → `detecting-ics-communication-blocking`
+- Detecting ics service stop → `detecting-ics-service-stop`
+- Detecting io image manipulation → `detecting-io-image-manipulation`
+- Detecting modbus command injection attacks → `detecting-modbus-command-injection-attacks`
+- Detecting modbus protocol anomalies → `detecting-modbus-protocol-anomalies`
+- Detecting operating mode enumeration → `detecting-operating-mode-enumeration`
+- Detecting ot firmware modification → `detecting-ot-firmware-modification`
+- Detecting plc logic modification → `detecting-plc-logic-modification`
+- Detecting plc operating mode change → `detecting-plc-operating-mode-change`
+- Detecting plc program download → `detecting-plc-program-download`
+- Detecting plc program upload → `detecting-plc-program-upload`
+- Detecting point and tag enumeration → `detecting-point-and-tag-enumeration`
+- Detecting rogue master on ics network → `detecting-rogue-master-on-ics-network`
+- Detecting stuxnet style attacks → `detecting-stuxnet-style-attacks`
+- Detecting unauthorized ics command messages → `detecting-unauthorized-ics-command-messages`
+- Monitoring scada modbus traffic anomalies → `monitoring-scada-modbus-traffic-anomalies`

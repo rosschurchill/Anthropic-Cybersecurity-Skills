@@ -62,3 +62,7 @@ Keep it under 1024 characters. Keep the body under 500 lines; depth belongs in `
 ## Scope
 
 See [SCOPE.md](SCOPE.md). This repository holds skills. Runtimes, engines and applications belong elsewhere.
+
+## Defensive skill lookup
+
+Start with the [sec-skill guide](routing/sec-skill/SKILL.md) or browse the [ICM domain directory](routing/find-cyber-skill/workspace/AGENTS.md). When installing the starter and finder separately, set `CYBER_SKILLS_ROOT` to the absolute path of your vetted library checkout.

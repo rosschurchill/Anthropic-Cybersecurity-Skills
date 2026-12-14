@@ -496,3 +496,7 @@ This project is licensed under the [Apache License 2.0](LICENSE). You are free t
 Community project by [@mukul975](https://github.com/mukul975). Not affiliated with Anthropic PBC.
 
 </div>
+
+## Defensive skill lookup
+
+Start with the [sec-skill guide](routing/sec-skill/SKILL.md) or browse the [ICM domain directory](routing/find-cyber-skill/workspace/AGENTS.md). When installing the starter and finder separately, set `CYBER_SKILLS_ROOT` to the absolute path of your vetted library checkout.

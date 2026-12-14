@@ -1,0 +1,57 @@
+# cloud-security
+
+Choose only a matching defensive task. Confirm the technology before loading.
+
+- Aws config rules for compliance → `implementing-aws-config-rules-for-compliance`
+- Aws macie for data classification → `implementing-aws-macie-for-data-classification`
+- Aws nitro enclave security → `implementing-aws-nitro-enclave-security`
+- Aws security hub → `implementing-aws-security-hub`
+- Azure defender for cloud → `implementing-azure-defender-for-cloud`
+- Cloud dlp for data protection → `implementing-cloud-dlp-for-data-protection`
+- Cloud security posture management → `implementing-cloud-security-posture-management`
+- Cloud trail log analysis → `implementing-cloud-trail-log-analysis`
+- Cloud waf rules → `implementing-cloud-waf-rules`
+- Cloud workload protection → `implementing-cloud-workload-protection`
+- Gcp binary authorization → `implementing-gcp-binary-authorization`
+- Gcp organization policy constraints → `implementing-gcp-organization-policy-constraints`
+- Gcp vpc firewall rules → `implementing-gcp-vpc-firewall-rules`
+- Secrets management with vault → `implementing-secrets-management-with-vault`
+- Zero trust in cloud → `implementing-zero-trust-in-cloud`
+- Zero trust network access → `implementing-zero-trust-network-access`
+- Api gateway with aws waf → `securing-api-gateway-with-aws-waf`
+- Aws iam permissions → `securing-aws-iam-permissions`
+- Aws lambda execution roles → `securing-aws-lambda-execution-roles`
+- Azure with microsoft defender → `securing-azure-with-microsoft-defender`
+- Container registry images → `securing-container-registry-images`
+- Kubernetes on cloud → `securing-kubernetes-on-cloud`
+- Serverless functions → `securing-serverless-functions`
+- Analyzing cloud storage access patterns → `analyzing-cloud-storage-access-patterns`
+- Analyzing office365 audit logs for compromise → `analyzing-office365-audit-logs-for-compromise`
+- Auditing aws s3 bucket permissions → `auditing-aws-s3-bucket-permissions`
+- Auditing azure active directory configuration → `auditing-azure-active-directory-configuration`
+- Auditing cloud with cis benchmarks → `auditing-cloud-with-cis-benchmarks`
+- Auditing gcp iam permissions → `auditing-gcp-iam-permissions`
+- Auditing kubernetes cluster rbac → `auditing-kubernetes-cluster-rbac`
+- Building cloud siem with sentinel → `building-cloud-siem-with-sentinel`
+- Detecting aws cloudtrail anomalies → `detecting-aws-cloudtrail-anomalies`
+- Detecting aws guardduty findings automation → `detecting-aws-guardduty-findings-automation`
+- Detecting aws iam privilege escalation → `detecting-aws-iam-privilege-escalation`
+- Detecting azure lateral movement → `detecting-azure-lateral-movement`
+- Detecting azure service principal abuse → `detecting-azure-service-principal-abuse`
+- Detecting azure storage account misconfigurations → `detecting-azure-storage-account-misconfigurations`
+- Detecting cloud administration command abuse → `detecting-cloud-administration-command-abuse`
+- Detecting cloud compute infrastructure tampering → `detecting-cloud-compute-infrastructure-tampering`
+- Detecting cloud resource hierarchy tampering → `detecting-cloud-resource-hierarchy-tampering`
+- Detecting cloud threats with guardduty → `detecting-cloud-threats-with-guardduty`
+- Detecting compromised cloud credentials → `detecting-compromised-cloud-credentials`
+- Detecting cryptomining in cloud → `detecting-cryptomining-in-cloud`
+- Detecting oauth token theft → `detecting-oauth-token-theft`
+- Detecting s3 data exfiltration attempts → `detecting-s3-data-exfiltration-attempts`
+- Detecting serverless function injection → `detecting-serverless-function-injection`
+- Detecting shadow it cloud usage → `detecting-shadow-it-cloud-usage`
+- Detecting suspicious oauth application consent → `detecting-suspicious-oauth-application-consent`
+- Managing cloud identity with okta → `managing-cloud-identity-with-okta`
+- Performing cloud forensics with aws cloudtrail → `performing-cloud-forensics-with-aws-cloudtrail`
+- Performing cloud log forensics with athena → `performing-cloud-log-forensics-with-athena`
+- Performing cloud native forensics with falco → `performing-cloud-native-forensics-with-falco`
+- Remediating s3 bucket misconfiguration → `remediating-s3-bucket-misconfiguration`
